@@ -8,17 +8,15 @@ on:
 
 jobs:
   # ========================================
-  # JOB: VERIFICACIÓN (CI)
+  # JOB: INTEGRACIÓN CONTINUA (CI)
   # ========================================
-  verificar:
+  integracion-continua:
     runs-on: ubuntu-latest
 
     steps:
-      # Paso 1: Descargar código
       - name: checkout
         uses: actions/checkout@v4
 
-      # Paso 2: Verificar home.html
       - name: validar_home_html
         run: |
           if [ -f "home.html" ]; then
@@ -28,7 +26,6 @@ jobs:
             exit 1
           fi
 
-      # Paso 3: Verificar styles.css
       - name: validar_styles_css
         run: |
           if [ -f "styles.css" ]; then
@@ -38,7 +35,6 @@ jobs:
             exit 1
           fi
 
-      # Paso 4: Validar HTML
       - name: validar_html
         run: |
           echo "Validando archivos HTML..."
@@ -46,7 +42,6 @@ jobs:
             echo "✓ home.html es válido"
           fi
 
-      # Paso 5: Listar archivos
       - name: listar_archivos
         run: |
           echo "=== Archivos HTML ==="
@@ -55,19 +50,17 @@ jobs:
           find . -maxdepth 1 -name "*.css" -type f
 
   # ========================================
-  # JOB: DESPLIEGUE (CD)
+  # JOB: DESPLIEGUE CONTINUO (CD)
   # ========================================
-  desplegar:
+  despliegue-continuo:
     runs-on: ubuntu-latest
-    needs: verificar
+    needs: integracion-continua
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
-      # Paso 1: Descargar código
       - name: checkout
         uses: actions/checkout@v4
 
-      # Paso 2: Preparar artefactos
       - name: preparar_distribucion
         run: |
           mkdir -p dist
@@ -77,8 +70,7 @@ jobs:
           cp listadoUsuarios.html dist/ 2>/dev/null || true
           echo "✓ Artefactos preparados"
 
-      # Paso 3: Desplegar a Staging
       - name: desplegar_staging
         run: |
-          echo " Artefactos listos para el despliegue en el entorno de Staging"
+          echo "🚀 Artefactos listos para el despliegue en el entorno de Staging"
           ls -la dist/
